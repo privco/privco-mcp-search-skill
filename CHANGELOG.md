@@ -11,6 +11,10 @@ Date format is `YYYY-MM-DD`.
 
 ## [Unreleased]
 
+- **PE platform acquisitions** (privco-data-mcp 1.9.5, 2026-11-30): `ownership.timeframe.pe_bought_directly: true`
+  narrows PE-owned to companies a PE firm bought directly (no add-ons without a buyout of their own, no minority
+  stakes). Word map: "PE platform acquisition" / "bought directly by a PE firm" = PE-owned ever + the tick.
+
 ### Fixed
 
 - Ownership word map: "independent" is `current.only: ["independent"]`; "not institutionally backed" (no PE owner, no
