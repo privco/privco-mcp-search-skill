@@ -11,6 +11,12 @@ Date format is `YYYY-MM-DD`.
 
 ## [Unreleased]
 
+### Fixed
+
+- Ownership word map: "independent" is `current.only: ["independent"]`; "not institutionally backed" (no PE owner, no
+  investors) is a separate row that includes subsidiaries unless `corporate_owned` is excluded too. The old single
+  row returned corporate subsidiaries (e.g. Venmo) as "independent".
+
 ### Added
 
 - **Financial data rules** (read before quoting any number): label estimates (`is_estimated`,
