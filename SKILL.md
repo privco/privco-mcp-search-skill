@@ -177,7 +177,9 @@ Aliases: `pe_owned` = `pe_direct` + `pe_via`; `backed` = `investor_pe` + `invest
 before, not today) or `ever` (now or formerly). Statuses: `pe_owned` (PE-owned directly or
 as an add-on; `ever` also counts any company a PE firm bought directly at some point),
 `investor_backed` (Investor-backed (not owned): minority investors, nobody controls it);
-`pe_investor: true` narrows `investor_backed` to a PE minority investor. Both statuses must
+`pe_investor: true` narrows `investor_backed` to a PE minority investor; `pe_bought_directly: true`
+narrows `pe_owned` to platform acquisitions (a PE firm bought control of the company itself: no
+add-ons without a buyout of their own, no minority stakes). Both statuses must
 hold when both are set. Labels: "PE-owned: ever (now or formerly)", "Investor-backed (not
 owned), has a PE investor: formerly (not today)", and so on.
 
@@ -198,6 +200,7 @@ How the usual words map:
 | subsidiary, owned by a corporate | `current.only: ["corporate_owned"]` |
 | ever PE-owned, acquired / bought by a PE firm, PE-acquired | `timeframe: {pe_owned: "ever"}` (now or before) |
 | formerly PE-owned (no longer) | `timeframe: {pe_owned: "formerly"}` |
+| PE platform acquisition (any time), bought directly by a PE firm, PE buyouts without add-ons | `timeframe: {pe_owned: "ever", pe_bought_directly: true}` |
 | ever / formerly PE-backed (a PE minority investor) | `timeframe: {investor_backed: "ever", pe_investor: true}` / `"formerly"` |
 | ever / formerly VC-backed or investor-backed | `timeframe: {investor_backed: "ever"}` / `{investor_backed: "formerly"}` |
 | never PE-owned | `current.exclude: ["pe_owned"]` + `history.exclude: ["formerly_pe_owned", "pe_acquired"]` |
