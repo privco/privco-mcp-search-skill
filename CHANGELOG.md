@@ -11,6 +11,12 @@ Date format is `YYYY-MM-DD`.
 
 ## [Unreleased]
 
+### Changed
+
+- Description rewritten for the skill's role as an add-on playbook on top of the PrivCo MCP server
+  (search, research, company dashboard), 824 → 543 characters: the description loads in every session,
+  the body only when the skill runs.
+
 ### Added
 
 - Gotcha 10: `company_search` includes no-longer-operating companies (`closed` /
