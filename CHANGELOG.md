@@ -20,6 +20,13 @@ Date format is `YYYY-MM-DD`.
   `ownership.current`), keep web and computed figures apart, `financials` / `revenue_financials` return 20 rows per
   call (`title`, `page`; needs `privco-data-mcp` 1.9.1 for `page`).
 - Workflows E (comps / peer set) and F (map a list of companies with `identification`).
+- **Search vocabulary** section: how to look up industries (`industry_pics`, the whole list once) and keywords
+  (`industry_keyword`, prefix match, what to do when nothing matches); the `ownership` filter with every
+  `current` / `history` / `attributes` value and the label the PrivCo web search shows for it; a table mapping the
+  usual words (PE-owned, PE-backed, VC-backed, family-owned, independent, subsidiary, ever / formerly PE-owned,
+  taken private, platform) to filters; `inclusionExclusion.pe` described as the latest-event flag it is.
+- `company_search` page size is per account (often 50 or 100, not a fixed 50): read `meta.limit_per_page` /
+  `total_results` / `total_pages`.
 - `references/presentation.md`: dashboard, one-pager and comps-table layout with estimates and sources labeled;
   replaces the pointer to the user-started `company_dashboard` prompt, which a model cannot start itself.
 - Gotcha: `company_search` includes no-longer-operating companies (`closed` / `absorbed`) by default, unlike the

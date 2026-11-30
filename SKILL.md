@@ -90,8 +90,9 @@ in a memo or a deck must be able to tell what it is.
   **Always tell the user every item in `not_applied` and `dropped_filters`**: the list is not
   narrowed by them. `target: null` → build filters by hand (Workflow B).
 - `company_search`: filters on location, industry, keyword, revenue, EBITDA, valuation,
-  funding, employees, year founded, growth, latest funding year, ownership. 50 rows per page,
-  one point per page.
+  funding, employees, year founded, growth, latest funding year, ownership. The page size is
+  set per account (often 50 or 100): read `meta.limit_per_page`, `meta.total_results` and
+  `meta.total_pages`, and tell the user the total. One point per page.
 - `people_search`: contacts. `filters.associatedIds` (1–500 company ids) gives the people at
   those companies (an empty or over-500 list returns 400; investor contacts never match it).
   Default is company contacts; to find investor contacts use `investorOnly: true`.
@@ -119,18 +120,93 @@ in a memo or a deck must be able to tell what it is.
   (`associatedType` says which). `profile.contacts[]` has no hash. Each reveal uses a contact
   credit: don't call speculatively.
 
+## Search vocabulary: industry, keyword, ownership
+
+`search_intent` maps the user's words to these for you; use this section to check its
+`request`, to fill in what it put in `not_applied`, and to build filters by hand.
+
+### Industry and keyword: look them up, never guess
+
+| | Industry (PICS) | Keyword |
+|---|---|---|
+| What | ~80 broad buckets ("Software & Internet Services", "Food & Beverage Producers", "Banks") | specific tags ("Payments", "Fintech", "Generative AI") |
+| Look up | `industry_pics()` with no query returns the whole list: call it once and reuse it | `industry_keyword(query="payment")` matches by word prefix and returns `[{id, name}]` |
+| Filter | `industry: {rawIndustries: [name]}` or `{selection: [id]}`; any of the list | `keyword: {rawKeywords: [name], condition: "should"}` or `{selection: [id], …}` |
+
+- Use names exactly as the lookup returns them. A word that is not in the list (for example
+  "Software" as a keyword) silently returns 0.
+- A keyword query can return nothing ("yogurt"): try a shorter stem or a related word
+  ("dairy"), then fall back to the industry. Tell the user which term you used.
+- `condition: "should"` = any of the keywords (wider), `"must"` = all of them (narrower).
+- Industry and keyword together are ANDed. For a theme like "payments software", start with
+  the keyword alone and add the industry only if the list is too broad.
+- `company_search.query` matches company **names**, not descriptions: don't use it for a topic.
+
+### Ownership: who owns the company now, and what happened to it
+
+Use `filters.ownership` for any ownership wording. Each part is ANDed with the rest of the
+search. Within a part, `only` = any of the values (`attributes` = all of them), and `exclude`
+drops a company holding any of them. A company with no stored value is kept by `exclude`
+and never matched by `only`. Use these labels when you tell the user what you filtered on;
+they are the ones the PrivCo web search shows.
+
+`ownership.current` (today's owner, one per company):
+
+| Value | Label |
+|---|---|
+| `independent` | Independent |
+| `individual`, `family`, `employee`, `management` | Owned by people: an individual / a family / employees / management |
+| `investor_pe` | Investor-backed with a PE investor (minority, not control) |
+| `investor_vc` | Investor-backed without a PE investor (VC, angels, others) |
+| `pe_direct` | PE-owned directly |
+| `pe_via` | PE-owned as an add-on (through a PE-owned company) |
+| `corporate_owned` | Subsidiary of another company |
+| `public` | Public, no controlling owner |
+| `government` | Government-owned |
+| `nonprofit` | Non-profit |
+| `closed` / `absorbed` | No longer operating: closed down / integrated into its buyer |
+
+Aliases: `pe_owned` = `pe_direct` + `pe_via`; `backed` = `investor_pe` + `investor_vc`.
+
+`ownership.history` (what happened at any time; `match: "all"` to require every value):
+`acquired` (acquired at some point), `pe_acquired` (bought by a PE firm directly, any time),
+`went_public` (IPO), `filed_ipo`, `formerly_vc`, `formerly_pe_backed`, `formerly_pe_owned`
+(PE period has ended), `formerly_public` (taken private), `bankruptcy`.
+
+`ownership.attributes`: `sec_filed`, `multinational`, `platform` (a PE platform that buys
+add-ons). `ownership.hasParent`: `true` / `false`.
+
+How the usual words map:
+
+| The user says | Filter |
+|---|---|
+| PE-owned, owned by private equity | `current.only: ["pe_owned"]` |
+| PE-backed | `current.only: ["pe_owned", "investor_pe"]` (owned or minority PE) |
+| VC-backed, venture-backed | `current.only: ["backed"]` |
+| family-owned, employee-owned, owned by an individual | `current.only: ["family"]` / `["employee"]` / `["individual"]` |
+| taken private and still private | `history.only: ["formerly_public"]` + `classification.types: ["Private"]` |
+| independent, not institutionally backed | `current.exclude: ["pe_owned", "backed"]` + `classification.types: ["Private"]` |
+| subsidiary, owned by a corporate | `current.only: ["corporate_owned"]` |
+| ever PE-owned, acquired by PE at any time | `history.only: ["pe_acquired"]` ("ever" = now or before, never "formerly" alone) |
+| formerly PE-owned (no longer) | `history.only: ["formerly_pe_owned"]` |
+| PE platform companies | `attributes.only: ["platform"]` |
+
+- Prefer `ownership` to the older `inclusionExclusion.pe` / `.vc` flags, which test the
+  latest round or deal (rule 5), not the owner.
+- Public / private / state-owned / non-profit as a company type is `classification.types`
+  (`"Private"`, `"Public"`, `"State Owned"`, `"Non-Profit"`).
+- Search rows and `profile` don't carry the ownership category: to tell the user who owns a
+  given company, read `profile.owner[]`.
+
 ## Filter traps
 
 1. **`location.state` needs the full name.** `"New York"`, not `"NY"` (silently 0 hits), even
    though results show `"hq_state": "NY"`.
-2. **`industry` and `keyword` are different vocabularies.** `industry.rawIndustries` takes PICS
-   buckets (`"Software & Internet Services"`); `keyword.rawKeywords` takes tagged terms
-   (`"Fintech"`, `"Payments"`). A broad word like `"Software"` as a keyword returns 0: check with
-   `industry_keyword` first.
+2. **`industry` and `keyword` are different vocabularies**: look both up (section above).
 3. **`keyword.condition` is required** (`"should"` = any, `"must"` = all), or the call returns 400.
-4. **`inclusionExclusion: {pe: "include"}` means must be PE-backed** (and see rule 5 for what
-   that flag holds). It restricts; it does not add. Drop one filter at a time to debug an empty
-   result.
+4. **`inclusionExclusion: {pe: "include"}` means the latest round or deal involved PE**, not
+   PE ownership (rule 5); use `ownership.current` instead. Either way, filters restrict; drop
+   one at a time to debug an empty result.
 5. **Sorting.** `sorting.field` is one of `name | state | employee | industry | yearFounded |
    totalFunding | revenueGrowthRate1 | revenueGrowthRate3 | hasContact | revenue | valuation |
    latestFundingYear`. Missing values sort last.
