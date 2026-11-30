@@ -19,6 +19,10 @@ Date format is `YYYY-MM-DD`.
 
 ### Added
 
+- **Ownership status over time** (privco-data-mcp 1.9.4, 2026-11-30): `ownership.timeframe` = PE-owned and
+  Investor-backed (not owned), each now / formerly / ever, with `pe_investor: true` for a PE minority investor.
+  Word map: "ever PE-owned" / "acquired by a PE firm" = PE-owned ever; "formerly PE-owned"; "ever / formerly
+  PE-backed" (minority) and "VC-backed"; "never PE-owned".
 - **Financial data rules** (read before quoting any number): label estimates (`is_estimated`,
   `latest_revenues_is_estimated`; `null` = source not recorded), give year and currency, valuation only from the
   company's own `vc_deals` rows (newest non-empty, `ppp: "exclude"`, page 2 when needed, else "no valuation on
