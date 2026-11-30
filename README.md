@@ -14,6 +14,8 @@ Drop this skill into Claude Code or Claude Desktop, connect the PrivCo MCP serve
 
 Both expose the same 19 tools. Full steps for each: [`INSTALL.md`](./INSTALL.md).
 
+Since `privco-data-mcp` 1.9.0 (2026-11-29) the server also serves this skill itself over MCP (the `io.modelcontextprotocol/skills` extension, protocol 2026-07-28): hosts that support MCP skills, such as claude.ai, load it from the connector with nothing to clone. Other hosts still need the install below.
+
 ## Quickest start — hand it to your AI agent
 
 The skill is self-teaching: it carries its own setup steps, tool inventory, and filter gotchas. In Claude Code, paste this prompt so the skill is **installed persistently** (not just read once):
