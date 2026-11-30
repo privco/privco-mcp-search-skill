@@ -11,7 +11,23 @@ Date format is `YYYY-MM-DD`.
 
 ## [Unreleased]
 
+### Added
+
+- **Financial data rules** (read before quoting any number): label estimates (`is_estimated`,
+  `latest_revenues_is_estimated`), give year and currency, valuation only from the company's own `vc_deals`
+  rows (newest non-null, `ppp: "exclude"`, else "no valuation on record"), total funding includes debt,
+  `index_pe_backed` / `index_vc_backed` are not ownership (use `owner[]` / `ownership.current`), keep web and
+  computed figures apart, `financials` without `title` stops at 20 rows.
+- Workflows E (comps / peer set) and F (map a list of companies with `identification`).
+- `references/presentation.md`: dashboard, one-pager and comps-table layout with estimates and sources labeled;
+  replaces the pointer to the user-started `company_dashboard` prompt, which a model cannot start itself.
+
 ### Changed
+
+- Description names the financial-data tasks (revenue, valuation, comps, list mapping, dashboards).
+- Removed for a skill served over MCP: the INSTALL.md pointer and the access/auth section (one line on adding
+  the connector remains), the fixture / assertion-dataset section (internal QA), and the `profileType` casing
+  trap (the tool schemas only accept lowercase now). SKILL.md 24 KB → 15 KB.
 
 - Description rewritten for the skill's role as an add-on playbook on top of the PrivCo MCP server
   (search, research, company dashboard), 824 → 543 characters: the description loads in every session,
