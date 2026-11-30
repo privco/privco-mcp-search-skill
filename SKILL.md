@@ -185,7 +185,8 @@ How the usual words map:
 | VC-backed, venture-backed | `current.only: ["backed"]` |
 | family-owned, employee-owned, owned by an individual | `current.only: ["family"]` / `["employee"]` / `["individual"]` |
 | taken private and still private | `history.only: ["formerly_public"]` + `classification.types: ["Private"]` |
-| independent, not institutionally backed | `current.exclude: ["pe_owned", "backed"]` + `classification.types: ["Private"]` |
+| independent (no controlling owner, no investors) | `current.only: ["independent"]` |
+| not institutionally backed (no PE owner, no investors) | `current.exclude: ["pe_owned", "backed"]` + `classification.types: ["Private"]`; this **includes subsidiaries**: add `"corporate_owned"` to `exclude` if the user means stand-alone companies |
 | subsidiary, owned by a corporate | `current.only: ["corporate_owned"]` |
 | ever PE-owned, acquired by PE at any time | `history.only: ["pe_acquired"]` ("ever" = now or before, never "formerly" alone) |
 | formerly PE-owned (no longer) | `history.only: ["formerly_pe_owned"]` |
