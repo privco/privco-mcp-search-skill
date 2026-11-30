@@ -1,18 +1,13 @@
 ---
 name: privco-mcp-search-skill
 description: >
-  Use the PrivCo MCP tools (`mcp__privco-data-mcp__*`) correctly for company /
-  people / funding queries. Covers the non-obvious filter semantics (full state
-  name, industry vs keyword, sorting enum, summary-row gaps, includeMissing,
-  no-longer-operating companies included by default),
-  the standard match → profile → vc_deals workflow, "describe → search_intent →
-  target search" for lists asked in words, and "top N by valuation" (sort by
-  valuation directly). Activate when the user wants to search/filter PrivCo
-  data, look up a specific company, or build a multi-entity dataset.
-  Trigger phrases: "build a list of…", "find companies that…", "search PrivCo
-  for…", "who works at these companies", "who are the
-  X companies in Y", "look up <company> in PrivCo", "valuations for…", "build
-  a fixture / dataset of companies matching…".
+  Add-on playbook for the PrivCo MCP server (`mcp__privco-data-mcp__*`): efficient company,
+  people, funding and deal search, company research, and presenting a company dashboard,
+  plus the filter traps that waste calls (full state names, industry vs keyword, sorting,
+  includeMissing). Use to search or filter PrivCo data, look up a company, build a list or
+  dataset, or show a company's data as a dashboard: "find companies that…", "build a list
+  of…", "look up <company> in PrivCo", "who works at…", "top N by valuation", "company
+  dashboard for…".
 ---
 
 # PrivCo MCP Search
