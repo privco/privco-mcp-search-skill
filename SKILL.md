@@ -34,24 +34,27 @@ in a memo or a deck must be able to tell what it is.
 
 1. **Label estimates.** Every row from `financials` and `revenue_financials` carries
    `is_estimated`; `profile` carries `latest_revenues_is_estimated` next to `latest_revenues`.
-   Mark each estimated value "(est.)" in prose, tables and charts. Ratios PrivCo computes
-   (`EBITDA Margin`, `Rule of 40`) come back `is_estimated: true`: call them derived.
+   Mark each estimated value "(est.)" in prose, tables and charts. `null` means the source
+   was not recorded: don't call that value reported. Ratios such as `EBITDA Margin` and
+   `Rule of 40` are computed by PrivCo: call them derived.
 2. **Give the year and the currency** with every figure: `latest_revenues_year`,
    `latest_employees_year`, the row's `column` (the fiscal year) and `currency`. Do not
    convert a non-USD figure silently.
 3. **Valuation comes only from `vc_deals`.** `profile` has no valuation field. Rows are
    newest first. Keep rows whose `target_company_id` is the company itself (the others are
    deals where it was the investor), pass `ppp: "exclude"`, and take the newest row with a
-   non-null `valuation`; quote it with its round and date. Debt, grant and PPP rows carry no
-   valuation. If no row has one, say "no valuation on record". Never fill the gap with a
+   non-empty `valuation`; quote it with its round and date. Debt rounds usually carry no
+   valuation. `vc_deals` returns 20 rows per page: if you got 20 and found no valuation, ask
+   for `page: 2`. If no row has one, say "no valuation on record". Never fill the gap with a
    number you computed and present it as PrivCo's. Public companies have no valuation or
    market cap in PrivCo.
-4. **Total funding includes debt.** `profile.total_funding` sums every round, loans and
-   grants included (Chobani's $750M is one 2014 debt facility). Say so, or break it down by
-   `funding_type` from `vc_deals`.
+4. **Total funding can include debt.** `profile.total_funding` counts debt rounds too (a
+   single loan facility can be the whole figure). Check `funding_type` in `vc_deals` and say
+   so, or break it down.
 5. **`index_pe_backed` / `index_vc_backed` are not ownership.** "Yes" means the latest round
    or deal involved a PE firm (often a minority stake or a loan), or that the latest event was
-   an equity round. For "who owns it now" read `profile.owner[]`; for lists use the
+   an equity round. For "who owns it now" read `profile.owner[]` (empty = owners not
+   recorded, not "independent"); for lists use the
    `ownership.current` filter (`pe_direct`, `pe_via`, `family`, `employee`, `public`, …).
 6. **Separate sources.** Cite PrivCo with the profile link (`permalink`) and the data year.
    Anything from the web or your own arithmetic (CAGR, revenue per employee, a multiple) is
@@ -60,9 +63,9 @@ in a memo or a deck must be able to tell what it is.
    percent (`"5.0000"` = 5 %). `financials` / `revenue_financials` rows are
    `{column, title, value, currency, is_estimated}`, where `column` is the year as a string.
    `profile.investors[]` repeats investors across rounds: dedupe.
-8. **`financials` without a filter returns at most 20 rows**, so a long history is cut off.
-   For a full series call it once per line item with `title` (`"Revenues"`, `"EBITDA"`,
-   `"Employees"`), or use `revenue_financials` for revenue.
+8. **`financials` and `revenue_financials` return at most 20 rows per call**, and a long
+   history is cut off without notice. Ask for one line item with `title` (`"Revenues"`,
+   `"EBITDA"`, `"Employees"`), and when a call returns 20 rows ask for `page: 2`.
 
 ## Tool inventory (19 tools)
 
@@ -90,7 +93,8 @@ in a memo or a deck must be able to tell what it is.
   funding, employees, year founded, growth, latest funding year, ownership. 50 rows per page,
   one point per page.
 - `people_search`: contacts. `filters.associatedIds` (1–500 company ids) gives the people at
-  those companies. Default is company contacts; investor contacts need `investorOnly: true`.
+  those companies (an empty or over-500 list returns 400; investor contacts never match it).
+  Default is company contacts; to find investor contacts use `investorOnly: true`.
 - `funding_search` (rounds) and `deal_search` (M&A): need the `funding_search` /
   `deal_search` permission on the account; without it approximate with `company_search` +
   per-company `vc_deals` / `ma_deals`.
@@ -129,7 +133,7 @@ in a memo or a deck must be able to tell what it is.
    result.
 5. **Sorting.** `sorting.field` is one of `name | state | employee | industry | yearFounded |
    totalFunding | revenueGrowthRate1 | revenueGrowthRate3 | hasContact | revenue | valuation |
-   latestFundingYear`. An unknown field is ignored without an error. Missing values sort last.
+   latestFundingYear`. Missing values sort last.
    `valuation` counts valuations from the last 3 years only (`latestValuation.ignoreLimit: true`
    for all). `latestEbitda` filters but does not sort.
 6. **`includeMissing: true`** on a range adds companies with no value: leave it off for
@@ -166,7 +170,7 @@ People at the companies found: `people_search(filters={associatedIds: [ids]})`.
 ```
 match(name|website)  → no/odd rows? identification(name, url, city, state…)
 profile("company", id)                         → snapshot, owners, estimate flags
-financials(id, title="Revenues"|"EBITDA"|"Employees")   → full series (rule 8)
+financials(id, title="Revenues"|"EBITDA"|"Employees")   → series; page 2 if 20 rows (rule 8)
 vc_deals("company", id, ppp="exclude")         → rounds + valuation (rule 3)
 ma_deals("company", id)                        → acquisitions and exits
 people("company", id)                          → leadership (when asked)

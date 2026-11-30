@@ -14,29 +14,16 @@ Date format is `YYYY-MM-DD`.
 ### Added
 
 - **Financial data rules** (read before quoting any number): label estimates (`is_estimated`,
-  `latest_revenues_is_estimated`), give year and currency, valuation only from the company's own `vc_deals`
-  rows (newest non-null, `ppp: "exclude"`, else "no valuation on record"), total funding includes debt,
-  `index_pe_backed` / `index_vc_backed` are not ownership (use `owner[]` / `ownership.current`), keep web and
-  computed figures apart, `financials` without `title` stops at 20 rows.
+  `latest_revenues_is_estimated`; `null` = source not recorded), give year and currency, valuation only from the
+  company's own `vc_deals` rows (newest non-empty, `ppp: "exclude"`, page 2 when needed, else "no valuation on
+  record"), total funding can include debt, `index_pe_backed` / `index_vc_backed` are not ownership (use `owner[]` /
+  `ownership.current`), keep web and computed figures apart, `financials` / `revenue_financials` return 20 rows per
+  call (`title`, `page`; needs `privco-data-mcp` 1.9.1 for `page`).
 - Workflows E (comps / peer set) and F (map a list of companies with `identification`).
 - `references/presentation.md`: dashboard, one-pager and comps-table layout with estimates and sources labeled;
   replaces the pointer to the user-started `company_dashboard` prompt, which a model cannot start itself.
-
-### Changed
-
-- Description names the financial-data tasks (revenue, valuation, comps, list mapping, dashboards).
-- Removed for a skill served over MCP: the INSTALL.md pointer and the access/auth section (one line on adding
-  the connector remains), the fixture / assertion-dataset section (internal QA), and the `profileType` casing
-  trap (the tool schemas only accept lowercase now). SKILL.md 24 KB → 15 KB.
-
-- Description rewritten for the skill's role as an add-on playbook on top of the PrivCo MCP server
-  (search, research, company dashboard), 824 → 543 characters: the description loads in every session,
-  the body only when the skill runs.
-
-### Added
-
-- Gotcha 10: `company_search` includes no-longer-operating companies (`closed` /
-  `absorbed`) by default, unlike the web search; exclude them for operating-company lists.
+- Gotcha: `company_search` includes no-longer-operating companies (`closed` / `absorbed`) by default, unlike the
+  web search; exclude them for operating-company lists.
 - **`search_intent`** (19 tools): turns a list request in plain words into a ready search. Call it first for
   any list described in words, then call the tool named by `target` with `request`; always report
   `not_applied` and `dropped_filters`; build filters by hand when `target` is null. New Workflow 0
@@ -44,6 +31,14 @@ Date format is `YYYY-MM-DD`.
   `privco-data-mcp` release with the tool.
 - `people_search` `filters.associatedIds`: people at 1–500 known PrivCo companies (ids from `match`,
   `identification` or `company_search`); investor contacts never match it.
+
+### Changed
+
+- Description: an add-on playbook on top of the PrivCo MCP server that names the financial-data tasks (revenue,
+  valuation, comps, list mapping, dashboards); 824 → 608 characters.
+- Removed for a skill served over MCP: the INSTALL.md pointer and the access/auth section (one line on adding
+  the connector remains), the fixture / assertion-dataset section (internal QA), the `profileType` casing
+  trap and the "unknown sort field is ignored" note (the tool schemas reject both now). SKILL.md 24 KB → 15 KB.
 
 ## [1.6.0] — 2026-11-02
 

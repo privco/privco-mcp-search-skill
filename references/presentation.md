@@ -7,10 +7,11 @@ financial data rules in `SKILL.md` still apply to every number shown.
 
 1. Pull with Workflow A (one company) or Workflow E (comps). For a time series call
    `financials` once per line item with `title` (`"Revenues"`, `"EBITDA"`, `"Employees"`):
-   without a filter it stops at 20 rows.
-2. Keep three kinds of figures apart and label each:
+   each call returns at most 20 rows, so ask for `page: 2` when you get 20.
+2. Keep these kinds of figures apart and label each:
    - **PrivCo, reported**: `is_estimated: false`.
    - **PrivCo, estimated**: `is_estimated: true`, shown with "(est.)".
+   - **PrivCo, source not recorded**: `is_estimated: null`; don't call it reported.
    - **Computed by you** (YoY growth, CAGR, revenue per employee, margins you derive) or
      **from the web**: say so in the label or a footnote, with the source.
 3. A missing figure stays missing: show "—" with a short note ("no valuation on record",
@@ -23,8 +24,8 @@ financial data rules in `SKILL.md` still apply to every number shown.
 Sections, in order:
 
 1. **Header**: name, website, one line with industry · HQ city, state · founded year ·
-   PrivCo id. Ownership from `profile.owner[]` (for example "Employee owned; HOOPP"), not
-   from `index_pe_backed`.
+   PrivCo id. Ownership from `profile.owner[]` (for example "Employee owned; a pension
+   fund"; "owners not recorded" when empty), not from `index_pe_backed`.
 2. **Key figures** (cards or a short table), each with its year and source label:
    - latest revenue (year, est. flag) and 1-year growth;
    - employees (year);
