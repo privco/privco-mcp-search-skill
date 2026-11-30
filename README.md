@@ -37,12 +37,11 @@ The agent will clone the skill into your skills directory (so it auto-activates 
 
 When activated, the skill briefs Claude on:
 
-- **All 19 PrivCo MCP tools** grouped by stage (entity resolution → discovery → enrichment → contact reveal) so Claude reaches for the right tool, including the deliberate distinction between strict `match` and fuzzy/scored `identification`.
-- **The filter-semantics gotchas** that silently break queries — full state name required, `industry` vs `keyword` vocabulary split, `inclusionExclusion` semantics, the small `sorting.field` enum, `revenue.includeMissing` behavior, `keyword.condition` requirement, lowercase `profileType` path param, `people_search` Company-only default, `deal_search.isPeDeal` precedence trap, and more.
-- **Summary-row gaps** — which fields `company_search` omits and require a follow-up `profile()` call.
-- **Standard workflows** — named-entity lookup, criteria-driven discovery, "top N by valuation" (direct valuation sort), recent-funding queries.
-- **Field-shape gotchas** — VARCHAR dollar strings, split-VARCHAR dates, deduping aggregated investor arrays.
-- **Guided workflow prompts** — the skill points at the MCP server's built-in prompts (`company_dashboard`, `research_company`, `discover_companies_by_criteria`, `top_companies_by_valuation`, `recent_funding_query`) and the fetchable `privco://docs/*` reference resources, rather than bundling its own copies. `company_dashboard` renders a company's data as a single HTML intelligence dashboard (metric cards, revenue/headcount charts, valuation range, financial tables) in PrivCo's house style.
+- **Financial data rules** — label PrivCo's estimated figures, give the year and currency with every number, take valuation only from the company's own funding rounds, read total funding as including debt, read ownership from the owners list (the PE/VC-backed flags describe the latest event, not today's owner), and keep web or computed figures apart from PrivCo's.
+- **All 19 PrivCo MCP tools** grouped by stage (identify → discover → enrich → reveal a contact), including the distinction between strict `match` and fuzzy, scored `identification`.
+- **The filter traps** that silently break queries — full state names, `industry` vs `keyword`, `keyword.condition`, `inclusionExclusion` semantics, the `sorting.field` enum, `includeMissing`, closed companies included by default, the `deal_search.isPeDeal` precedence.
+- **Workflows** — a list described in words (`search_intent`), one company end to end, criteria search, top N by valuation, recent funding, comps / peer sets, and mapping a list of companies to PrivCo.
+- **Presentation** — [`references/presentation.md`](./references/presentation.md): dashboards, one-pagers and comps tables with estimates and sources labeled and nothing invented.
 
 ## Auto-activation triggers
 
@@ -53,7 +52,10 @@ The skill auto-activates when you say things like:
 - "who are the X companies in Y"
 - "look up &lt;company&gt; in PrivCo"
 - "valuations for…"
-- "build a fixture / dataset of companies matching…"
+- "what is &lt;company&gt;'s revenue / valuation"
+- "comps for…" / "companies like…"
+- "map this list to PrivCo"
+- "company dashboard for…"
 
 You can also invoke it explicitly with `/privco-mcp-search-skill` in some clients.
 
