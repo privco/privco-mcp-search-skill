@@ -3,11 +3,13 @@ name: privco-mcp-search-skill
 description: >
   Add-on playbook for the PrivCo MCP server: identify private companies (one name or a whole
   list), pull their financials (revenue, EBITDA, employees, funding rounds, valuations, M&A,
-  owners, people), search and build lists, build comps sets, and present a company as a
-  dashboard or one-pager, plus the traps that waste calls or mislabel numbers (estimated
-  figures, valuation source, PE flags, full state names, industry vs keyword). Use for "look
+  owners, people), search and build lists, find recent funding rounds and M&A deals across
+  companies, build comps sets, and present a company as a dashboard or one-pager, plus the
+  traps that waste calls or mislabel numbers (estimated figures, valuation source, PE flags,
+  full state names, industry vs keyword). Use for "look
   up <company> in PrivCo", "X's revenue / valuation", "find companies that…", "build a list
-  of…", "comps for…", "map this list to PrivCo", "company dashboard for…".
+  of…", "comps for…", "recent rounds / PE deals in…", "map this list to PrivCo", "company
+  dashboard for…". Includes a glossary of PrivCo terms and worked tool-call examples.
 ---
 
 # PrivCo MCP Search
@@ -18,9 +20,15 @@ are the same everywhere. If no PrivCo tools are available, tell the user to add 
 connector `https://mcp.privco.com/mcp` and sign in with their PrivCo account (API access
 must be enabled on it).
 
-Extra files in this skill (read only when the task needs them):
-- `references/presentation.md`: dashboards, one-pagers and comps tables. Over MCP it is
-  `skill://privco-mcp-search-skill/references/presentation.md`.
+Extra files in this skill (read only when the task needs them; over MCP each is
+`skill://privco-mcp-search-skill/references/<file>`):
+- `references/examples.md`: worked tool calls as JSON for the usual requests (list by industry,
+  state and revenue; theme + ownership; one company's financials; comps; recent funding rounds;
+  PE acquisitions; people at companies; mapping a list; an investor's portfolio).
+- `references/glossary.md`: PrivCo terms and output fields (ids, PICS, round labels and funding
+  types, PPP, `deal_role`, `percent_acquired`, `"--"` deal values, growth rates, points and
+  allowances).
+- `references/presentation.md`: dashboards, one-pagers and comps tables.
 
 The server also carries a full field reference (resource `privco://docs/usage-guide`) and
 user-started prompts (`company_dashboard`, `research_company`, `discover_companies_by_criteria`,
@@ -67,6 +75,24 @@ in a memo or a deck must be able to tell what it is.
    history is cut off without notice. Ask for one line item with `title` (`"Revenues"`,
    `"EBITDA"`, `"Employees"`), and when a call returns 20 rows ask for `page: 2`.
 
+## Which tool for what
+
+| The user wants | Call | Example |
+|---|---|---|
+| a list described in words | `search_intent` → the tool it names | Workflow 0 |
+| companies by industry / place / size / ownership | `company_search` | examples 1, 2 |
+| one company's numbers | `match` → `profile` → `financials` / `vc_deals` / `ma_deals` | example 3 |
+| companies like X, comps | `company_similar` (→ `company_search` to page) | example 4 |
+| funding rounds across companies (recent, by stage, by sector) | `funding_search` | example 5 |
+| M&A deals across companies (PE buyers, by sector, by size) | `deal_search` | example 6 |
+| who runs a company | `people` | example 7 |
+| contacts by role at many companies, emails | `people_search` → `company_contact` / `investor_contact` | example 7 |
+| map a list of names or websites to PrivCo | `identification` per row | example 8 |
+| an investor, its portfolio and exits | `match` → `general_profile` → `vc_deals` / `ma_deals` with `profileType: "investor"` | example 9 |
+
+There is no investor search (a list of investors by criteria): say so rather than approximating
+it with `company_search`.
+
 ## Tool inventory (19 tools)
 
 **Identify (name or details → profile id)**
@@ -98,7 +124,10 @@ in a memo or a deck must be able to tell what it is.
   Default is company contacts; to find investor contacts use `investorOnly: true`.
 - `funding_search` (rounds) and `deal_search` (M&A): need the `funding_search` /
   `deal_search` permission on the account; without it approximate with `company_search` +
-  per-company `vc_deals` / `ma_deals`.
+  per-company `vc_deals` / `ma_deals`. Their rows name companies (`companyName` +
+  `companyUrl`, or `buyers[]` / `targets[]` with `urlSlug`) but carry **no profile id**:
+  resolve a company with `match` before `profile`. `timestamp` in the rows is Unix seconds;
+  `deal_search` `totalInUsd` is `"--"` when the value was not disclosed.
 - `company_similar`: peers of one company. **Use it for every "like / similar to / peers of /
   comparable to" ask.** Up to 10 algorithmic peers (`source: "peer"`), then criteria matches
   (`source: "criteria"`, US-HQ only); `meta.criteria.filters` can be passed to
@@ -112,8 +141,11 @@ in a memo or a deck must be able to tell what it is.
   `advisor` (lowercase).
 - `general_profile`: investors, advisors and other non-company profiles.
 - `financials` (all line items by year, see rule 8) and `revenue_financials` (revenue only).
-- `vc_deals` (funding rounds, valuations: rule 3), `ma_deals` (M&A as target, buyer or seller;
-  filter by target id for the company's own deals), `people` (executives and board).
+- `vc_deals` (funding rounds, valuations: rule 3), `ma_deals` (M&A as target, buyer or seller:
+  each row's `deal_role` says which, so "its acquisitions" = `Buyer` rows), `people` (executives
+  and board as `{title, name, email, phone}`, plus rows titled `Founder`, and `Investor` /
+  `Owner` rows that name firms, not people). With `profileType: "investor"`, `vc_deals` / `ma_deals` list the deals the
+  investor took part in.
 
 **Reveal a contact**
 - `company_contact` / `investor_contact` take the `hash` from a `people_search` row
@@ -246,6 +278,11 @@ How the usual words map:
    `buyersAllOfType`. Use one approach per query.
 9. **`deal_search` order** is relevance when `query` is set, else newest first; pass `sorting`
    for a fixed order.
+10. **Recent rounds and deals: use `timestamp.relative`, do not compute unix timestamps.**
+    `funding_search` and `deal_search` take `filters.timestamp.relative` = `last_7_days | last_30_days |
+    this_month | last_month | last_3_months | this_year`. The server resolves it in New York time on every
+    run and it replaces `timestamp.min` / `max`; each "last N days" counts today as one of the N days.
+    Use `min` / `max` (Unix SECONDS, never milliseconds) only for fixed dates or calendar quarters.
 
 ## Search rows leave out the numbers
 
@@ -300,7 +337,9 @@ vc_deals("company", id, ppp="exclude") for the first N only → valuation + date
 `company_search(filters={latestFundingYear: {min: Y}, funding: {min: X}})`. `funding` is the
 **cumulative** total and `latestFundingYear` the most recent round, so confirm round size and
 date with `vc_deals` before saying "raised $X in Y". With the permission, `funding_search`
-answers round questions directly.
+answers round questions directly; for a rolling window ("last 30 days", "this month") set
+`filters.timestamp.relative` (gotcha 10) instead of computing dates. Call shapes: example 5 in
+`references/examples.md`; PE acquisitions with `deal_search`: example 6.
 
 ### E. Comps / peer set
 ```

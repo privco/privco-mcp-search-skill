@@ -41,6 +41,8 @@ When activated, the skill briefs Claude on:
 - **All 19 PrivCo MCP tools** grouped by stage (identify → discover → enrich → reveal a contact), including the distinction between strict `match` and fuzzy, scored `identification`.
 - **The filter traps** that silently break queries — full state names, `industry` vs `keyword`, `keyword.condition`, `inclusionExclusion` semantics, the `sorting.field` enum, `includeMissing`, closed companies included by default, the `deal_search.isPeDeal` precedence.
 - **Workflows** — a list described in words (`search_intent`), one company end to end, criteria search, top N by valuation, recent funding, comps / peer sets, and mapping a list of companies to PrivCo.
+- **Worked examples** — [`references/examples.md`](./references/examples.md): tool calls as JSON for the usual requests (lists, one company, comps, recent rounds, PE deals, people, list mapping, investors).
+- **Glossary** — [`references/glossary.md`](./references/glossary.md): PrivCo terms and output fields.
 - **Presentation** — [`references/presentation.md`](./references/presentation.md): dashboards, one-pagers and comps tables with estimates and sources labeled and nothing invented.
 
 ## Auto-activation triggers
