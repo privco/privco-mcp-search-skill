@@ -169,7 +169,9 @@ they are the ones the PrivCo web search shows.
 Aliases: `pe_owned` = `pe_direct` + `pe_via`; `backed` = `investor_pe` + `investor_vc`.
 
 `ownership.history` (what happened at any time; `match: "all"` to require every value):
-`acquired` (acquired at some point), `pe_acquired` (bought by a PE firm directly, any time),
+`acquired` (acquired at some point), `pe_acquired` (bought by a PE firm, any time; broader than
+"bought directly": also PE-formed companies and minority-vs-majority cases), `pe_bought_directly`
+(bought by a PE firm directly, no add-ons: the mark the `pe_bought_directly` tick reads),
 `went_public` (IPO), `filed_ipo`, `formerly_vc`, `formerly_pe_backed`, `formerly_pe_owned`
 (PE period has ended), `formerly_public` (taken private), `bankruptcy`.
 
@@ -201,6 +203,7 @@ How the usual words map:
 | ever PE-owned, acquired / bought by a PE firm, PE-acquired | `timeframe: {pe_owned: "ever"}` (now or before) |
 | formerly PE-owned (no longer) | `timeframe: {pe_owned: "formerly"}` |
 | PE platform acquisition (any time), bought directly by a PE firm, PE buyouts without add-ons | `timeframe: {pe_owned: "ever", pe_bought_directly: true}` |
+| never bought by a PE firm directly (no PE platform acquisition) | `history.exclude: ["pe_bought_directly"]` (not `pe_acquired`, which also drops companies the tick leaves out) |
 | ever / formerly PE-backed (a PE minority investor) | `timeframe: {investor_backed: "ever", pe_investor: true}` / `"formerly"` |
 | ever / formerly VC-backed or investor-backed | `timeframe: {investor_backed: "ever"}` / `{investor_backed: "formerly"}` |
 | never PE-owned | `current.exclude: ["pe_owned"]` + `history.exclude: ["formerly_pe_owned", "pe_acquired"]` |
