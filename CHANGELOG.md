@@ -13,6 +13,20 @@ Date format is `YYYY-MM-DD`.
 
 ### Added
 
+- `references/examples.md`: worked tool calls as JSON (each checked against the privco-data-mcp 1.9.8 input schemas)
+  for a list by industry + state + revenue, a keyword theme + ownership, one company's financials / valuation / M&A,
+  a comps set, recent funding rounds in a sector (`timestamp.relative`), PE acquisitions (`deal_search` `isPeDeal` vs
+  `buyersAllOfType`), people at companies and contact reveals, mapping a list with `identification`, and an investor's
+  portfolio.
+- `references/glossary.md`: PrivCo terms and output fields: the id names per tool, parties without a profile, company
+  type, PICS vs keyword, location types, latest revenue / employees / growth / funding / valuation fields, round labels
+  and funding-type tokens, PPP, `deal_role`, `price` / `percent_acquired`, `"--"` deal values, `isPeDeal`,
+  `buyersAllOfType`, `people` vs `people_search` rows, `mapping_strength`, points / unique profiles / contact credits /
+  page sizes.
+- `SKILL.md`: a "Which tool for what" map (request → tools → example); `funding_search` / `deal_search` rows carry no
+  profile id (resolve with `match`), Unix-second `timestamp`, `"--"` deal value; `ma_deals` `deal_role`; `people` row
+  shape; `vc_deals` / `ma_deals` with `profileType: "investor"`; no investor search. Description names funding-round and
+  M&A searches.
 - Gotcha 10 and workflow D: `funding_search` / `deal_search` `filters.timestamp.relative` (last_7_days, last_30_days,
   this_month, last_month, last_3_months, this_year; New York time, resolved by the server, replaces min/max) is
   preferred to computing unix timestamps for recent-window questions (privco-data-mcp, needs the api-nest release).
