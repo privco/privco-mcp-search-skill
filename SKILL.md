@@ -234,6 +234,11 @@ How the usual words map:
    for history questions (acquired, bankruptcy, formerly …), `timeframe` formerly / ever, or an
    `only` owner filter.
    `search_intent` does not add it.
+   **Totals differ from privco.com unless the defaults match.** The web company search starts with
+   Private only and leaves out No longer operating; `company_search` starts with every company type
+   and includes them (both are US companies). To reproduce a count a user saw on privco.com, send
+   `classification.types: ["Private"]` + `ownership.current.exclude: ["closed", "absorbed"]`; with
+   the same filters the totals are identical.
 8. **`deal_search.isPeDeal`** (any value) disables `targetsIsPeBacked`, `targetsIsVcBacked` and
    `buyersAllOfType`. Use one approach per query.
 9. **`deal_search` order** is relevance when `query` is set, else newest first; pass `sorting`

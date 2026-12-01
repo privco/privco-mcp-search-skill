@@ -11,6 +11,9 @@ Date format is `YYYY-MM-DD`.
 
 ## [Unreleased]
 
+- **Totals vs privco.com** (privco-data-mcp 1.9.6, 2026-11-30): gotcha 7 explains that the web company search
+  starts with Private only and operating only, `company_search` with all types incl. closed, and how to match them.
+
 - **PE platform acquisitions** (privco-data-mcp 1.9.5, 2026-11-30): `ownership.timeframe.pe_bought_directly: true`
   narrows PE-owned to companies a PE firm bought directly (no add-ons without a buyout of their own, no minority
   stakes). Word map: "PE platform acquisition" / "bought directly by a PE firm" = PE-owned ever + the tick.
