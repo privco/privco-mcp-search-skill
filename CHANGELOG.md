@@ -11,6 +11,12 @@ Date format is `YYYY-MM-DD`.
 
 ## [Unreleased]
 
+### Changed
+
+- Ownership history: `pe_bought_directly` (the bought-directly tick's mark) documented; "never bought by a
+  PE firm directly" maps to `history.exclude: ["pe_bought_directly"]`. `pe_acquired` is no longer described as
+  "bought directly".
+
 - **Totals vs privco.com** (privco-data-mcp 1.9.6, 2026-11-30): gotcha 7 explains that the web company search
   starts with Private only and operating only, `company_search` with all types incl. closed, and how to match them.
 
