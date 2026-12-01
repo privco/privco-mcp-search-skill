@@ -246,6 +246,11 @@ How the usual words map:
    `buyersAllOfType`. Use one approach per query.
 9. **`deal_search` order** is relevance when `query` is set, else newest first; pass `sorting`
    for a fixed order.
+10. **Recent rounds and deals: use `timestamp.relative`, do not compute unix timestamps.**
+    `funding_search` and `deal_search` take `filters.timestamp.relative` = `last_7_days | last_30_days |
+    this_month | last_month | last_3_months | this_year`. The server resolves it in New York time on every
+    run and it replaces `timestamp.min` / `max`; each "last N days" counts today as one of the N days.
+    Use `min` / `max` (Unix SECONDS, never milliseconds) only for fixed dates or calendar quarters.
 
 ## Search rows leave out the numbers
 
@@ -300,7 +305,8 @@ vc_deals("company", id, ppp="exclude") for the first N only → valuation + date
 `company_search(filters={latestFundingYear: {min: Y}, funding: {min: X}})`. `funding` is the
 **cumulative** total and `latestFundingYear` the most recent round, so confirm round size and
 date with `vc_deals` before saying "raised $X in Y". With the permission, `funding_search`
-answers round questions directly.
+answers round questions directly; for a rolling window ("last 30 days", "this month") set
+`filters.timestamp.relative` (gotcha 10) instead of computing dates.
 
 ### E. Comps / peer set
 ```

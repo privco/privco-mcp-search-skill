@@ -11,6 +11,12 @@ Date format is `YYYY-MM-DD`.
 
 ## [Unreleased]
 
+### Added
+
+- Gotcha 10 and workflow D: `funding_search` / `deal_search` `filters.timestamp.relative` (last_7_days, last_30_days,
+  this_month, last_month, last_3_months, this_year; New York time, resolved by the server, replaces min/max) is
+  preferred to computing unix timestamps for recent-window questions (privco-data-mcp, needs the api-nest release).
+
 ### Changed
 
 - Ownership history: `pe_bought_directly` (the bought-directly tick's mark) documented; "never bought by a
