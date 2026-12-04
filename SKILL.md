@@ -258,6 +258,25 @@ How the usual words map:
 - Search rows and `profile` don't carry the ownership category: to tell the user who owns a
   given company, read `profile.owner[]`.
 
+### Must / Any / Exclude: combine and negate any criterion
+
+`filters.boxes = {must, any, exclude}` holds chips `{kind, value}` and is ANDed with the other
+filters. Use it whenever the request mixes "must", "any of" and "not", or negates a keyword,
+industry or location (the older fields can't exclude those).
+
+- **must**: the company has every chip. At most one `industry` (a company has one).
+- **any**: at least one chip of **each group** present. Industry + keyword are one group (the
+  topic); location, company type and ownership are each their own group. "Fintech or payments in
+  Texas or California" = `any` [keyword 281, keyword 523, location Texas, location California].
+- **exclude**: none of the chips; a company with no value for that field stays in.
+- Kinds: `industry` / `keyword` (ids from `industry_pics` / `industry_keyword`), `location`
+  (`{type: "state", value: "Texas"}`, `{type: "city", value: "Austin, TX", radius: "25mi"}`),
+  `company_type`, `owner` (an `ownership.current` value), `history`, `attribute`, `has_parent`
+  (`true`), `pe_owned` / `investor_backed` (`now` | `formerly` | `ever`, with `directly` /
+  `pe_investor`), `flag` (`pe` | `vc` | `subsidiary`).
+- A bad chip answers 400 (unknown kind or value, two industries in `must`, an unknown city): fix
+  the chip, don't drop it, or the search runs wider than asked.
+
 ## Filter traps
 
 1. **`location.state` needs the full name.** `"New York"`, not `"NY"` (silently 0 hits), even

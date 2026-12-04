@@ -13,6 +13,10 @@ Date format is `YYYY-MM-DD`.
 
 ### Added
 
+- Must / Any / Exclude boxes (`filters.boxes`) for `company_search`: rules, kinds, the 400 rule, and worked example 2b (privco-data-mcp 1.9.10).
+
+### Added
+
 - `references/examples.md`: worked tool calls as JSON (each checked against the privco-data-mcp 1.9.8 input schemas)
   for a list by industry + state + revenue, a keyword theme + ownership, one company's financials / valuation / M&A,
   a comps set, recent funding rounds in a sector (`timestamp.relative`), PE acquisitions (`deal_search` `isPeDeal` vs
