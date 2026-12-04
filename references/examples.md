@@ -46,6 +46,27 @@ company_search {
 Use the keyword name exactly as `industry_keyword` returned it. `pe_owned` already means a
 current owner, so the closed/absorbed exclusion is not needed.
 
+## 2b. Must / Any / Exclude: "PE-owned at any time, in health care or fintech, not consulting, never investor-backed"
+
+```json
+industry_pics {"query": "Health"}
+```
+```json
+industry_keyword {"query": "Fintech"}
+```
+```json
+company_search {"filters": {"boxes": {
+  "must":    [{"kind": "pe_owned", "value": "ever"}],
+  "any":     [{"kind": "industry", "value": 40}, {"kind": "industry", "value": 41}, {"kind": "keyword", "value": 281}],
+  "exclude": [{"kind": "keyword", "value": 151}, {"kind": "investor_backed", "value": "ever"},
+              {"kind": "owner", "value": "closed"}, {"kind": "owner", "value": "absorbed"}]},
+  "classification": {"types": ["Private"]}}}
+```
+
+Health care industries and the fintech keyword share one `any` group (the topic), so a company
+needs one of them; `exclude` drops consulting firms, anything ever investor-backed and companies
+no longer operating. Ids come from the lookups, never from memory.
+
 ## 3. One company: snapshot, financials, funding, M&A
 
 "Give me Acme's revenue history, latest valuation and acquisitions."
