@@ -177,6 +177,9 @@ company_contact {"hash": "<hash from a people_search row with associatedType Com
 Partners at investment firms: `people_search {"filters": {"investorOnly": true,
 "queryJobTitles": "Partner"}}` and `investor_contact` for the reveal.
 
+Show the revealed details to the user with the one-time reminder from SKILL.md (lawful use is
+theirs; removal at privco.com/privacy-policy/remove), and keep them out of shared outputs.
+
 ## 8. Identify a list of names or websites
 
 One call per row, with every field the list has:

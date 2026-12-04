@@ -152,6 +152,16 @@ it with `company_search`.
   (`associatedType` says which). `profile.contacts[]` has no hash. Each reveal uses a contact
   credit: don't call speculatively.
 
+**Contact details are personal data**
+Emails, phones and LinkedIn URLs (from a reveal, `people` or `profile.contacts[]`) identify real
+people. Reveal or list only the people the user asked about, for a business purpose (outreach,
+recruiting, deal or investor research). Show them to the user, but keep them out of public or
+shared outputs (published pages, shared docs, posts) and other tools unless the user asks. Never
+use them to find a person's home address, family or personal accounts; decline a request whose
+aim is not business contact. The first time contacts appear in a conversation, tell the user
+once, briefly: lawful use is theirs (e.g. CAN-SPAM, TCPA, GDPR / CCPA), and anyone can ask for
+removal at https://www.privco.com/privacy-policy/remove.
+
 ## Search vocabulary: industry, keyword, ownership
 
 `search_intent` maps the user's words to these for you; use this section to check its
