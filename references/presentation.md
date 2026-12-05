@@ -24,6 +24,7 @@ financial data rules in `SKILL.md` still apply to every number shown.
 Sections, in order:
 
 1. **Header**: name, website, one line with industry · HQ city, state · founded year ·
+   "Operated until <year>" when `profile.operated_until` is present (its figures are then history) ·
    PrivCo id. Ownership from `profile.owner[]` (for example "Employee owned; a pension
    fund"; "owners not recorded" when empty), not from `index_pe_backed`.
 2. **Key figures** (cards or a short table), each with its year and source label:

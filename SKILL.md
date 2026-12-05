@@ -206,7 +206,7 @@ they are the ones the PrivCo web search shows.
 | `public` | Public, no controlling owner |
 | `government` | Government-owned |
 | `nonprofit` | Non-profit |
-| `closed` / `absorbed` | No longer operating: closed down / integrated into its buyer |
+| `closed` / `absorbed` | No longer operating: closed down / integrated into its buyer. Its `profile` carries `operated_until` (last year it ran as its own business) when the end year is on record |
 
 Aliases: `pe_owned` = `pe_direct` + `pe_via`; `backed` = `investor_pe` + `investor_vc`.
 
