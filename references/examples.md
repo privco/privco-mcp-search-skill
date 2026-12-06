@@ -162,7 +162,7 @@ Contacts by role at one or many companies (up to 500 ids, e.g. the rows of examp
 people_search {
   "filters": {
     "associatedIds": [101, 102, 103],
-    "seniorityLevels": ["C-Level", "VP"],
+    "seniorityLevels": ["C-Suite", "Vp"],
     "departments": ["Finance"]
   }
 }
@@ -176,6 +176,22 @@ company_contact {"hash": "<hash from a people_search row with associatedType Com
 
 Partners at investment firms: `people_search {"filters": {"investorOnly": true,
 "queryJobTitles": "Partner"}}` and `investor_contact` for the reveal.
+
+"Not" and "any of" across criteria, with boxes: finance leaders at C-suite or VP level, in health
+care or fintech companies, outside Texas, not at subsidiaries:
+
+```json
+people_search {"filters": {"boxes": {
+  "must":    [{"kind": "department", "value": "Finance"}],
+  "any":     [{"kind": "seniority", "value": "C-Suite"}, {"kind": "seniority", "value": "Vp"},
+              {"kind": "industry", "value": 40}, {"kind": "keyword", "value": 281}],
+  "exclude": [{"kind": "location", "value": {"type": "state", "value": "Texas"}},
+              {"kind": "flag", "value": "subsidiary"}]},
+  "yearLastSeen": {"min": 2025}}}
+```
+
+With `investorOnly: true`, the same industry / keyword chips find partners whose firm has portfolio
+companies there.
 
 Show the revealed details to the user with the one-time reminder from SKILL.md (lawful use is
 theirs; removal at privco.com/privacy-policy/remove), and keep them out of shared outputs.

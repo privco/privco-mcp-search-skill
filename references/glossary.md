@@ -67,7 +67,7 @@ them.
 |---|---|
 | `people` rows | `{title, name, email, phone}` for one profile: executives and board, and also rows titled `Founder`, `Investor` or `Owner` (an investor or owner is a firm, not a person). Same names can repeat under two titles. |
 | `people_search` rows | Contacts with `hash` and `associatedType` (`Company` / `Investor`). |
-| `seniorityLevels`, `departments` | Contact filters (e.g. `"C-Level"`, `"VP"`, `"Director"`; `"Finance"`, `"Sales"`). |
+| `seniorityLevels`, `departments` | Contact filters. Seniority: exactly `"C-Suite"`, `"Director"`, `"Vp"`, `"Manager"`, `"Staff"`. Departments: 18 labels such as `"Finance"`, `"Sales"`, `"Human Resources"`. One unknown value drops the whole list. The same labels are the `seniority` / `department` box chips. |
 | `yearLastSeen` | Last year the contact was seen at that company: filter `{min: <recent year>}` for current staff. |
 | Reveal | `company_contact` / `investor_contact` turn a `hash` into email and phone; one contact credit each. |
 
