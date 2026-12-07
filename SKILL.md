@@ -61,9 +61,11 @@ in a memo or a deck must be able to tell what it is.
    so, or break it down.
 5. **`index_pe_backed` / `index_vc_backed` are not ownership.** "Yes" means the latest round
    or deal involved a PE firm (often a minority stake or a loan), or that the latest event was
-   an equity round. For "who owns it now" read `profile.owner[]` (empty = owners not
-   recorded, not "independent"); for lists use the
-   `ownership.current` filter (`pe_direct`, `pe_via`, `family`, `employee`, `public`, …).
+   an equity round. For "who owns it now" read `profile.ownership`: quote its `label` and
+   `sentence` (the same answer as privco.com), with `parent` / `controller` for detail;
+   `null` = not computed, say "ownership not on record". `owner[]` is only the named owner
+   rows. For lists use the `ownership.current` filter (`pe_direct`, `pe_via`, `family`,
+   `employee`, `public`, …): `profile.ownership.category` is that same value.
 6. **Separate sources.** Cite PrivCo with the profile link (`permalink`) and the data year.
    Anything from the web or your own arithmetic (CAGR, revenue per employee, a multiple) is
    labeled as such, never blended into PrivCo's figures.
@@ -139,11 +141,16 @@ it with `company_search`.
 
 **Enrich (profile id → data)**
 - `profile`: company record: latest revenue (+ year, estimate flag), employees, total funding,
-  growth rates, owners, founders, contact summary, investors, competitors (editorial, often
+  growth rates, `ownership` (rule 5), `status[]` (Acquired, Dissolved, Integrated, Subsidiary,
+  IPO Filed, Bankruptcy Filed / Exited, …), `ipo[]`, `bankruptcy[]`, current `tickers[]`,
+  `naics[]` / `sic[]`, founders, contact summary, investors, competitors (editorial, often
   empty), subsidiaries, `similar_companies`. `profileType` is `company`, `investor` or
   `advisor` (lowercase).
 - `general_profile`: investors, advisors and other non-company profiles.
 - `financials` (all line items by year, see rule 8) and `revenue_financials` (revenue only).
+- `retirement_plans`: the company's 401(k) / pension plans from Form 5500 filings
+  (participants, plan assets, employer contributions), newest year first; a headcount and
+  payroll signal for private companies. Empty = no filing on record.
 - `vc_deals` (funding rounds, valuations: rule 3), `ma_deals` (M&A as target, buyer or seller:
   each row's `deal_role` says which, so "its acquisitions" = `Buyer` rows), `people` (executives
   and board as `{title, name, email, phone}`, plus rows titled `Founder`, and `Investor` /
@@ -258,8 +265,8 @@ How the usual words map:
   latest round or deal (rule 5), not the owner.
 - Public / private / state-owned / non-profit as a company type is `classification.types`
   (`"Private"`, `"Public"`, `"State Owned"`, `"Non-Profit"`).
-- Search rows and `profile` don't carry the ownership category: to tell the user who owns a
-  given company, read `profile.owner[]`.
+- Search rows don't carry the ownership answer: to tell the user who owns a given company,
+  read `profile.ownership` (rule 5).
 
 ### Must / Any / Exclude: combine and negate any criterion
 
@@ -363,7 +370,7 @@ ma_deals("company", id)                        → acquisitions and exits
 people("company", id)                          → leadership (when asked)
 ```
 Report with the financial data rules: years, currency, (est.) labels, valuation with date or
-"none on record", owners from `owner[]`, source link.
+"none on record", ownership from `ownership.label` + `sentence`, source link.
 
 ### B. Criteria by hand (when `search_intent` gives `target: null`)
 ```
