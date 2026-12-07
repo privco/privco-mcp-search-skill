@@ -19,7 +19,6 @@ Date format is `YYYY-MM-DD`.
 - `profile` tool map lists `status[]`, `ipo[]`, `bankruptcy[]`, `tickers[]`, `naics[]` / `sic[]`; new
   `retirement_plans` tool (Form 5500 401(k) plans). Glossary rows for all of them.
 
-## [Unreleased]
 
 ### Added
 
