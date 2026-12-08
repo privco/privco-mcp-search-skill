@@ -52,8 +52,8 @@ in a memo or a deck must be able to tell what it is.
    newest first. Keep rows whose `target_company_id` is the company itself (the others are
    deals where it was the investor), pass `ppp: "exclude"`, and take the newest row with a
    non-empty `valuation`; quote it with its round and date. Debt rounds usually carry no
-   valuation. `vc_deals` returns 20 rows per page: if you got 20 and found no valuation, ask
-   for `page: 2`. If no row has one, say "no valuation on record". Never fill the gap with a
+   valuation. `vc_deals` returns 50 rows per page by default: if `meta.total_pages` is above 1
+   and you found no valuation, ask for `page: 2`. If no row has one, say "no valuation on record". Never fill the gap with a
    number you computed and present it as PrivCo's. Public companies have no valuation or
    market cap in PrivCo.
 4. **Total funding can include debt.** `profile.total_funding` counts debt rounds too (a
@@ -73,9 +73,10 @@ in a memo or a deck must be able to tell what it is.
    percent (`"5.0000"` = 5 %). `financials` / `revenue_financials` rows are
    `{column, title, value, currency, is_estimated}`, where `column` is the year as a string.
    `profile.investors[]` repeats investors across rounds: dedupe.
-8. **`financials` and `revenue_financials` return at most 20 rows per call**, and a long
-   history is cut off without notice. Ask for one line item with `title` (`"Revenues"`,
-   `"EBITDA"`, `"Employees"`), and when a call returns 20 rows ask for `page: 2`.
+8. **`financials` and `revenue_financials` return one page per call** (50 rows by default,
+   `limit` up to 100), and a long history is cut off without notice. Ask for one line item
+   with `title` (`"Revenues"`, `"EBITDA"`, `"Employees"`), and when `meta.total_pages` is
+   above 1 ask for `page: 2`.
 
 ## Which tool for what
 
@@ -118,9 +119,9 @@ it with `company_search`.
   **Always tell the user every item in `not_applied` and `dropped_filters`**: the list is not
   narrowed by them. `target: null` → build filters by hand (Workflow B).
 - `company_search`: filters on location, industry, keyword, revenue, EBITDA, valuation,
-  funding, employees, year founded, growth, latest funding year, ownership. The page size is
-  set per account (often 50 or 100): read `meta.limit_per_page`, `meta.total_results` and
-  `meta.total_pages`, and tell the user the total. One point per page.
+  funding, employees, year founded, growth, latest funding year, ownership. 50 rows per page by
+  default (`limit` up to 100): read `meta.limit_per_page`, `meta.total_results` and
+  `meta.total_pages`, and tell the user the total. One point per 50 rows returned.
 - `people_search`: contacts. `filters.associatedIds` (1–500 company ids) gives the people at
   those companies (an empty or over-500 list returns 400; investor contacts never match it).
   Default is company contacts; to find investor contacts use `investorOnly: true`.
@@ -136,7 +137,7 @@ it with `company_search`.
 - `company_similar`: peers of one company. **Use it for every "like / similar to / peers of /
   comparable to" ask.** Up to 10 algorithmic peers (`source: "peer"`), then criteria matches
   (`source: "criteria"`, US-HQ only); `meta.criteria.filters` can be passed to
-  `company_search` to page or refine. One point per call.
+  `company_search` to page or refine. One point per 50 rows returned.
 - `industry_keyword` (keyword autocomplete) and `industry_pics` (industry codes).
 
 **Enrich (profile id → data)**
@@ -364,7 +365,7 @@ People at the companies found: `people_search(filters={associatedIds: [ids]})`.
 ```
 match(name|website)  → no/odd rows? identification(name, url, city, state…)
 profile("company", id)                         → snapshot, owners, estimate flags
-financials(id, title="Revenues"|"EBITDA"|"Employees")   → series; page 2 if 20 rows (rule 8)
+financials(id, title="Revenues"|"EBITDA"|"Employees")   → series; page 2 if total_pages > 1 (rule 8)
 vc_deals("company", id, ppp="exclude")         → rounds + valuation (rule 3)
 ma_deals("company", id)                        → acquisitions and exits
 people("company", id)                          → leadership (when asked)

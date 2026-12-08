@@ -7,7 +7,7 @@ financial data rules in `SKILL.md` still apply to every number shown.
 
 1. Pull with Workflow A (one company) or Workflow E (comps). For a time series call
    `financials` once per line item with `title` (`"Revenues"`, `"EBITDA"`, `"Employees"`):
-   each call returns at most 20 rows, so ask for `page: 2` when you get 20.
+   each call returns one page (50 rows by default), so ask for `page: 2` when `meta.total_pages` is above 1.
 2. Keep these kinds of figures apart and label each:
    - **PrivCo, reported**: `is_estimated: false`.
    - **PrivCo, estimated**: `is_estimated: true`, shown with "(est.)".
