@@ -11,7 +11,7 @@ Date format is `YYYY-MM-DD`.
 
 ## [Unreleased]
 
-### Added (with privco-data-mcp `retirement_plans` + api-nest #126, plan 21.14)
+### Added (with privco-data-mcp 1.9.12: `retirement_plans`, profile ownership / status / IPO / bankruptcy / PPP fields)
 
 - Ownership comes from `profile.ownership` (label + sentence, the privco.com answer; `category` = the
   `ownership.current` filter value), not `owner[]` (named owner rows only). Rule 5, tool map, filter traps, the
