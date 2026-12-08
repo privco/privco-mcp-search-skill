@@ -122,6 +122,9 @@ it with `company_search`.
 - `people_search`: contacts. `filters.associatedIds` (1–500 company ids) gives the people at
   those companies (an empty or over-500 list returns 400; investor contacts never match it).
   Default is company contacts; to find investor contacts use `investorOnly: true`.
+  `seniorityLevels` takes exactly `C-Suite`, `Director`, `Vp`, `Manager`, `Staff` (one
+  unknown value such as `"C-Level"` drops the whole list silently). `filters.boxes` adds
+  Must / Any / Exclude chips (see "People search: Must / Any / Exclude").
 - `funding_search` (rounds) and `deal_search` (M&A): need the `funding_search` /
   `deal_search` permission on the account; without it approximate with `company_search` +
   per-company `vc_deals` / `ma_deals`. Their rows name companies (`companyName` +
@@ -257,6 +260,43 @@ How the usual words map:
   (`"Private"`, `"Public"`, `"State Owned"`, `"Non-Profit"`).
 - Search rows and `profile` don't carry the ownership category: to tell the user who owns a
   given company, read `profile.owner[]`.
+
+### Must / Any / Exclude: combine and negate any criterion
+
+`filters.boxes = {must, any, exclude}` holds chips `{kind, value}` and is ANDed with the other
+filters. Use it whenever the request mixes "must", "any of" and "not", or negates a keyword,
+industry or location (the older fields can't exclude those).
+
+- **must**: the company has every chip. At most one `industry` (a company has one).
+- **any**: at least one chip of **each group** present. Industry + keyword are one group (the
+  topic); location, company type and ownership are each their own group. "Fintech or payments in
+  Texas or California" = `any` [keyword 281, keyword 523, location Texas, location California].
+- **exclude**: none of the chips; a company with no value for that field stays in.
+- Kinds: `industry` / `keyword` (ids from `industry_pics` / `industry_keyword`), `location`
+  (`{type: "state", value: "Texas"}`, `{type: "city", value: "Austin, TX", radius: "25mi"}`),
+  `company_type`, `owner` (an `ownership.current` value), `history`, `attribute`, `has_parent`
+  (`true`), `pe_owned` / `investor_backed` (`now` | `formerly` | `ever`, with `directly` /
+  `pe_investor`), `flag` (`pe` | `vc` | `subsidiary`).
+- A bad chip answers 400 (unknown kind or value, two industries in `must`, an unknown city): fix
+  the chip, don't drop it, or the search runs wider than asked.
+
+### People search: Must / Any / Exclude
+
+`people_search` takes `filters.boxes = {must, any, exclude}` of chips `{kind, value}`, ANDed with
+the other filters, with the same box rules as `company_search`: `must` = every chip, `any` = at
+least one chip of each group present (industry + keyword are one group), `exclude` = none (a
+contact with no value stays in). A chip about a company filters the contact's associated company
+or investor.
+
+- Kinds: `industry` / `keyword` (ids from `industry_pics` / `industry_keyword`), `location`,
+  `company_type`, `seniority` (`C-Suite`, `Director`, `Vp`, `Manager`, `Staff`, exact),
+  `department` (the 18 page labels, exact: e.g. `Finance`, `Human Resources`,
+  `Information Technology`), `flag` (`pe` | `vc` | `subsidiary`).
+- On an **investor contact**, `industry` / `keyword` mean its **portfolio** companies; `flag` is
+  never true for one, and `company_type` `Private` also matches investor contacts.
+- Seniority and department are one per contact: put several in `any`, not `must` (0 rows).
+- The company-only kinds (`owner`, `history`, `attribute`, `has_parent`, `pe_owned`,
+  `investor_backed`) and lower-case labels (`"director"`, `"VP"`) are refused: fix the chip.
 
 ## Filter traps
 
