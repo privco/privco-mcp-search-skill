@@ -89,4 +89,4 @@ them.
 | Points | API usage units: each search page, `search_intent`, `company_similar` and each matched `identification` costs points. |
 | Unique profile | Each distinct company you open by id counts against the account's unique-profile allowance, once; `identification` never uses one. |
 | Contact credit | One per successful contact reveal. |
-| Page size | `company_search`, `people_search`, `funding_search`, `deal_search`: per account, read `meta.limit_per_page`, `meta.total_results`, `meta.total_pages`. `vc_deals`, `financials`, `revenue_financials`: 20 rows per page. |
+| Page size | `company_search`, `people_search`, `funding_search`, `deal_search`, `vc_deals`, `ma_deals`, `financials`, `revenue_financials`: `limit` rows per page, 50 by default, up to 100 through the connector; read `meta.limit_per_page`, `meta.total_results`, `meta.total_pages`. Each page costs 1 point per 50 rows returned, rounded up; an empty page is free. |

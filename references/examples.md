@@ -91,7 +91,7 @@ ma_deals {"profileType": "company", "profileId": "<id>"}
 ```
 
 `match` empty or wrong → `identification {"name": "Acme", "url": "acme.com"}`. Revenue-only
-trend: `revenue_financials {"profileId": "<id>"}`. A call that returns 20 rows → repeat with
+trend: `revenue_financials {"profileId": "<id>"}`. `meta.total_pages` above 1 → repeat with
 `"page": 2`. Valuation = newest `vc_deals` row for this id with a non-empty `valuation`.
 Acquisitions it made = `ma_deals` rows with `deal_role: "Buyer"`; its own sale = `"Target"`.
 
