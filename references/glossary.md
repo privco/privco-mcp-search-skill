@@ -33,7 +33,11 @@ them.
 | `latestFundingYear` | Year of the company's most recent round (filter and sort). |
 | `latestValuation` (filter) / `valuation` (sort) | Latest valuation on record; only valuations from the last 3 years count unless `latestValuation.ignoreLimit: true`. To quote one, read `vc_deals` (rule 3). |
 | `latestEbitda` | Latest EBITDA (filter only, not sortable). |
-| `owner[]`, `founder[]`, `former_name[]`, `subsidiary[]`, `competitors[]` | Names from the profile. `owner[]` is who owns it now (empty = not recorded). `competitors[]` is editorial and often empty: for peers use `company_similar`. |
+| `ownership` (profile) | The privco.com ownership answer: `label` ('PE-owned', 'Subsidiary of X', 'Family-owned', 'Investor-backed (minority stakes)', 'Independent', 'No longer operating', …), `sentence`, `category` (= the `ownership.current` filter value), `history[]`, `attributes[]`, `parent`, `top_parent`, `controller {type, name, stake, since}`, `investors {total, pe, vc, named[], more}`. `null` = not computed. |
+| `status[]` (profile) | Lifecycle and structure labels: Acquired, Dissolved, Integrated, Formerly Public, IPO Filed, Bankruptcy Filed, Bankruptcy Exited, Subsidiary, Joint Venture, Brand / Division. |
+| `ipo[]`, `bankruptcy[]` (profile) | IPO records (date, action e.g. 'Final (Went Public)', ticker, amount_raised, valuation) and bankruptcy filings (types e.g. 'Chapter 11', entered / exited dates, assets / liabilities ranges). |
+| `owner[]`, `founder[]`, `former_name[]`, `subsidiary[]`, `competitors[]` | Names from the profile. `owner[]` lists named owner rows only: for who owns it, read `ownership`. `competitors[]` is editorial and often empty: for peers use `company_similar`. |
+| `retirement_plans` | 401(k) / pension plans from Form 5500 filings: participants (`*_cnt`), assets and contributions (`*_amt`, USD), one filing per plan per year. |
 | `is_estimated` | `true` PrivCo estimate, `false` reported (filings, the company, an authority), `null` source not recorded. |
 
 ## Funding rounds (`vc_deals`, `funding_search`)

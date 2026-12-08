@@ -11,6 +11,15 @@ Date format is `YYYY-MM-DD`.
 
 ## [Unreleased]
 
+### Added (with privco-data-mcp 1.9.12: `retirement_plans`, profile ownership / status / IPO / bankruptcy / PPP fields)
+
+- Ownership comes from `profile.ownership` (label + sentence, the privco.com answer; `category` = the
+  `ownership.current` filter value), not `owner[]` (named owner rows only). Rule 5, tool map, filter traps, the
+  comps workflow and the dashboard header updated.
+- `profile` tool map lists `status[]`, `ipo[]`, `bankruptcy[]`, `tickers[]`, `naics[]` / `sic[]`; new
+  `retirement_plans` tool (Form 5500 401(k) plans). Glossary rows for all of them.
+
+
 ### Added
 
 - `references/examples.md`: worked tool calls as JSON (each checked against the privco-data-mcp 1.9.8 input schemas)

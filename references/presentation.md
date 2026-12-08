@@ -25,8 +25,9 @@ Sections, in order:
 
 1. **Header**: name, website, one line with industry · HQ city, state · founded year ·
    "Operated until <year>" when `profile.operated_until` is present (its figures are then history) ·
-   PrivCo id. Ownership from `profile.owner[]` (for example "Employee owned; a pension
-   fund"; "owners not recorded" when empty), not from `index_pe_backed`.
+   PrivCo id. Ownership from `profile.ownership`: its `label` as a chip and its `sentence`
+   under the header ("ownership not on record" when `null`), never from `index_pe_backed`.
+   `status[]` items (Acquired, Bankruptcy Filed, IPO Filed, …) as small chips beside it.
 2. **Key figures** (cards or a short table), each with its year and source label:
    - latest revenue (year, est. flag) and 1-year growth;
    - employees (year);
