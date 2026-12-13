@@ -11,6 +11,11 @@ Date format is `YYYY-MM-DD`.
 
 ## [Unreleased]
 
+### Added (with privco-data-mcp 1.9.14: `people_search` roles)
+
+- `people_search` `roles` (18 role keys read from the job title) and the `role` box chip: tool map + box kinds in
+  SKILL.md, glossary row. Two roles in `must` = both (founder-CEOs); never `roles` together with role chips.
+
 ### Added (with privco-data-mcp 1.9.12: `retirement_plans`, profile ownership / status / IPO / bankruptcy / PPP fields)
 
 - Ownership comes from `profile.ownership` (label + sentence, the privco.com answer; `category` = the
