@@ -128,6 +128,11 @@ it with `company_search`.
   `seniorityLevels` takes exactly `C-Suite`, `Director`, `Vp`, `Manager`, `Staff` (one
   unknown value such as `"C-Level"` drops the whole list silently). `filters.boxes` adds
   Must / Any / Exclude chips (see "People search: Must / Any / Exclude").
+  `roles` (any of `ceo`, `founder`, `owner`, `chair`, `president`, `managing_partner`,
+  `partner`, `managing_director`, `executive_director`, `board`, `cfo`, `coo`, `cto`, `cmo`,
+  `cro`, `cio`, `chro`, `general_counsel`; exact lower case) finds people by the role read from
+  the whole job title: use it for "founders", "CEOs", "owners" instead of `queryJobTitles`.
+  For founder AND CEO, put two `role` chips in `boxes.must`; never send `roles` and role chips together.
 - `funding_search` (rounds) and `deal_search` (M&A): need the `funding_search` /
   `deal_search` permission on the account; without it approximate with `company_search` +
   per-company `vc_deals` / `ma_deals`. Their rows name companies (`companyName` +
@@ -299,7 +304,8 @@ or investor.
 - Kinds: `industry` / `keyword` (ids from `industry_pics` / `industry_keyword`), `location`,
   `company_type`, `seniority` (`C-Suite`, `Director`, `Vp`, `Manager`, `Staff`, exact),
   `department` (the 18 page labels, exact: e.g. `Finance`, `Human Resources`,
-  `Information Technology`), `flag` (`pe` | `vc` | `subsidiary`).
+  `Information Technology`), `flag` (`pe` | `vc` | `subsidiary`), `role` (the `roles` keys:
+  a person can hold several, so two roles in `must` = both).
 - On an **investor contact**, `industry` / `keyword` mean its **portfolio** companies; `flag` is
   never true for one, and `company_type` `Private` also matches investor contacts.
 - Seniority and department are one per contact: put several in `any`, not `must` (0 rows).
