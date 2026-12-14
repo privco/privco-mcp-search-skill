@@ -11,6 +11,12 @@ Date format is `YYYY-MM-DD`.
 
 ## [Unreleased]
 
+### Added (with privco-data-mcp 1.9.15: `company_search` contact flags)
+
+- `company_search` contact flags: `has_contacts` and `key_person` (`ceo` / `founder` / `owner`) box chips, one Any
+  group with each other, and the flat `keyPeople` list (= Any key_person chips; never both): box kinds in SKILL.md,
+  glossary row. A flag says only that a contact exists; reveal it with `people_search` + `company_contact`.
+
 ### Added (with privco-data-mcp 1.9.14: `people_search` roles)
 
 - `people_search` `roles` (18 role keys read from the job title) and the `role` box chip: tool map + box kinds in
