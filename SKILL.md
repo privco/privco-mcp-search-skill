@@ -282,14 +282,18 @@ industry or location (the older fields can't exclude those).
 
 - **must**: the company has every chip. At most one `industry` (a company has one).
 - **any**: at least one chip of **each group** present. Industry + keyword are one group (the
-  topic); location, company type and ownership are each their own group. "Fintech or payments in
+  topic); location, company type, ownership and contacts are each their own group. "Fintech or payments in
   Texas or California" = `any` [keyword 281, keyword 523, location Texas, location California].
 - **exclude**: none of the chips; a company with no value for that field stays in.
 - Kinds: `industry` / `keyword` (ids from `industry_pics` / `industry_keyword`), `location`
   (`{type: "state", value: "Texas"}`, `{type: "city", value: "Austin, TX", radius: "25mi"}`),
   `company_type`, `owner` (an `ownership.current` value), `history`, `attribute`, `has_parent`
   (`true`), `pe_owned` / `investor_backed` (`now` | `formerly` | `ever`, with `directly` /
-  `pe_investor`), `flag` (`pe` | `vc` | `subsidiary`).
+  `pe_investor`), `flag` (`pe` | `vc` | `subsidiary`), `has_contacts` (`true`: PrivCo holds a
+  contact), `key_person` (`ceo` | `founder` | `owner`, exact lower case; one group with
+  `has_contacts`, so `any` [ceo, founder] = either, `must` = both).
+- "Companies with a CEO / founder / owner contact": `filters.keyPeople: ["ceo", "founder"]` (any
+  of them), the same as `any` key_person chips; never send both.
 - A bad chip answers 400 (unknown kind or value, two industries in `must`, an unknown city): fix
   the chip, don't drop it, or the search runs wider than asked.
 
