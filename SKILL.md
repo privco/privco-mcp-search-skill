@@ -114,7 +114,8 @@ it with `company_search`.
 
 **Discover (criteria → list)**
 - `search_intent`: **call first when the user describes a list in words.** Returns `target`
-  (the search tool to call, or null), `request` (`{filters}` for it), `applied`,
+  (the search tool to call, `match` with `request.name` when the text only names one company,
+  or null), `request` (`{filters}` for it), `applied`,
   `not_applied`, `dropped_filters`, optional `name_matches`, optional `note`. Costs points.
   **Always tell the user every item in `not_applied` and `dropped_filters`**: the list is not
   narrowed by them. `target: null` → build filters by hand (Workflow B).
