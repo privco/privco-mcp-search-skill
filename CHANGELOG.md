@@ -11,6 +11,10 @@ Date format is `YYYY-MM-DD`.
 
 ## [Unreleased]
 
+### Changed (with privco-data-mcp 1.9.16)
+
+- `search_intent` can answer `target: "match"` with `request.name` when the text only names one company.
+
 ### Added (with privco-data-mcp 1.9.15: `company_search` contact flags)
 
 - `company_search` contact flags: `has_contacts` and `key_person` (`ceo` / `founder` / `owner`) box chips, one Any
